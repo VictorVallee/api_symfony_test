@@ -11,7 +11,24 @@
     <input type="text" name="captain" placeholder="capitaine">
     <input type="text" name="status" placeholder="Etat">
     <input type="text" name="price" placeholder="Price">
-    <button type="submit">Envoyer</button>
+
+    <button
+        type="submit"
+        formmethod="POST"
+        formaction="/api/starships">
+        Ajouter
+    </button>
+
+    <button
+        type="submit"
+        formmethod="GET"
+        formaction="/api/starships"
+        name="action" {# on envoie une variable action #}
+        value="search"> {# qui a pour valeur search #}
+        Rechercher
+    </button>
+
+
 </form>
 
 <h1>Liste des Bateaux</h1>

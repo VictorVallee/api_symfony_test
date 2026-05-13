@@ -1,0 +1,70 @@
+$kind: http-request
+name: 'POST create starship'
+method: POST
+url: 'http://127.0.0.1:8000/api/starships'
+body:
+  type: formdata
+  content:
+    - key: name
+      type: text
+      value: 'Black Pearl'
+    - key: class
+      type: text
+      value: 'Galleon'
+    - key: captain
+      type: text
+      value: 'Jack Sparrow'
+    - key: status
+      type: text
+      value: 'operational'
+    - key: price
+      type: text
+      value: '1000'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      var template = `
+      <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f4f6f9; }
+        .card {
+          background: white;
+          border-radius: 10px;
+          padding: 24px;
+          max-width: 480px;
+          margin: 0 auto;
+          box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        h2 { color: #2c3e50; margin-bottom: 16px; text-align: center; }
+        table { width: 100%; border-collapse: collapse; }
+        td { padding: 10px 14px; border-bottom: 1px solid #eee; }
+        td:first-child { font-weight: bold; color: #555; width: 40%; }
+        td:last-child { color: #2c3e50; }
+        .status-badge {
+          display: inline-block;
+          padding: 3px 10px;
+          border-radius: 12px;
+          font-size: 0.85em;
+          background: #27ae60;
+          color: white;
+        }
+      </style>
+      <div class="card">
+        <h2>🚀 Starship Created</h2>
+        <table>
+          <tr><td>Name</td><td>{{data.name}}</td></tr>
+          <tr><td>Class</td><td>{{data.class}}</td></tr>
+          <tr><td>Captain</td><td>{{data.captain}}</td></tr>
+          <tr><td>Status</td><td><span class="status-badge">{{data.status}}</span></td></tr>
+          <tr><td>Price</td><td>{{data.price}} €</td></tr>
+        </table>
+      </div>
+      `;
+
+      // The API redirects after POST, so we read from the request body
+      var formData = {};
+      pm.request.body.formdata.each(function(param) {
+          formData[param.key] = param.value;
+      });
+
+      pm.visualizer.set(template, { data: formData });

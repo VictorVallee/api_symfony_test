@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\Starship;
 use App\Repository\Starship_repository;
 use Doctrine\ORM\EntityManagerInterface;
+use phpDocumentor\Reflection\Types\Null_;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -13,9 +14,18 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class ApiController extends AbstractController
 {    #A FAIRE: Recuper la reponse des boutons de homepagestarship pour finir la methode post
-    #[Route('/api/starships', methods: ['GET'])]
-    public function get_func(Starship_repository $repo)
+    #[Route('/api/starships', name: 'starship_get', methods: ['GET'])]
+    public function get_func(Starship_repository $repo,
+                             Request $request)
     {
+        $action = $request->query->get('action');
+
+        if ($action === 'search') {
+            $name = $request->query->get('name');
+            return $this->render ('test_template/homepage_Starship.html.twig',[
+                'ship_db' => $repo->findByNamePrefix($name), #on envoie la variable en tant que nb_banan
+            ]);
+        }
         $ship_db = $repo->findAll();
 
         return $this->render('test_template/homepage_Starship.html.twig',[
@@ -24,16 +34,27 @@ class ApiController extends AbstractController
 
         ]);
     }
-    #[Route('/api/starships',name: 'starship_get',  methods: ['POST'])]
+
+
+
+    #[Route('/api/starships',name: 'starship_post',  methods: ['POST'])]
     public function createShip(
         EntityManagerInterface $entityManager,
-        Request $request,)
-    {
-        $name = $request->request->get('name');
-        $class = $request->request->get('class');
-        $captain = $request->request->get('captain');
-        $status = $request->request->get('status');
-        $price = $request->request->get('price');
+        Request $request
+    ) {
+        $contentType = $request->headers->get('Content-Type');
+
+        if (str_contains($contentType, 'application/json')) {
+            $data = json_decode($request->getContent(), true);
+        } else {
+            $data = $request->request->all();
+        }
+
+        $name = $data['name'] ?? null;
+        $class = $data['class'] ?? null;
+        $captain = $data['captain'] ?? null;
+        $status = $data['status'] ?? null;
+        $price = $data['price'] ?? null;
 
 
 
@@ -41,8 +62,7 @@ class ApiController extends AbstractController
             # a fairre + plus tard
             return $this->redirectToRoute('starship_get');
         }
-        else {
-            $ship = new Starship( #Injection dans Entity
+        $ship = new Starship( #Injection dans Entity
                 id: null, # sera donné automatiquement quand transfere en sql
                 name: $name,
                 class: $class,
@@ -50,7 +70,6 @@ class ApiController extends AbstractController
                 status: $status,
                 price: $price
             );
-        }
 
         // prepare la requete
         $entityManager->persist($ship);
@@ -76,5 +95,11 @@ class ApiController extends AbstractController
         return $this->redirectToRoute('starship_get');
     }
 
+    #[Route('/api/starships/search', methods: ['GET'])]
+    public function search(Request $request, Starship_repository $repo)
+    {
 
+
+        return $this->json();
+    }
 }
