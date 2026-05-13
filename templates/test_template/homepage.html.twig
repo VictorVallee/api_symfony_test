@@ -1,0 +1,26 @@
+<!-- TUTO Twig -->
+<!DOCTYPE html>
+<html>
+<body>
+    <h1>La template fonctionne </h1>
+
+    <div> on a {{ nb_banane }} banane <!-- { { }} = print     -->
+        {% if nb_banane > 100 %}  {#  { % % }  = commande/Tags (liste dispo https://twig.symfony.com/doc/3.x/ ) #}    -->
+    <p> Ya + de 100 banane </p>
+{% endif %}
+</div>
+
+<div>
+<h2> Bateau: </h2>
+    <table>
+        <tr>
+            <th>Nom: </th>
+            <td> {{my_ship.name|upper}}</td> {# |nom du filtre a appliqué #}
+        </tr>
+    </table>
+</div>
+
+{% block body %}{% endblock %}
+</body>
+</html>
+

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+<h1>Entrez les informations du bateau desiré</h1>
+<p> Pour l'instant ça va juste ajouter un bateau </p>
+
+<form method="POST">
+    <input type="text" name="name" placeholder="Nom">
+    <input type="text" name="class" placeholder="class">
+    <input type="text" name="captain" placeholder="capitaine">
+    <input type="text" name="status" placeholder="Etat">
+    <input type="text" name="price" placeholder="Price">
+    <button type="submit">Envoyer</button>
+</form>
+
+<h1>Liste des Bateaux</h1>
+
+<table border="1">
+    <tr>
+        <th>Nom: </th>
+        <th>class</th>
+        <th>captain</th>
+        <th>status</th>
+        <th>price</th>
+    </tr>
+
+    {% for s in ship_db %}
+        <tr>
+            <td>{{ s.name }}</td>
+            <td>{{ s.class }}</td>
+            <td>{{ s.captain }}</td>
+            <td>{{ s.status }}</td>
+            <td>{{ s.price }}</td>
+            <td>
+            <form method="POST" action="/api/starships/{{ s.id }}"> {# #html ne supporte pas la methode Delete il faut donc lui dire que c'edt un post #}
+                <input type="hidden" name="_method" value="DELETE"> {# Mais on previens doctrine quen vrai c'est un delete #}
+                <button type="submit">Supprimer</button>
+            </form>
+            </td>
+        </tr>
+    {% endfor %}
+</table>
+
+</body>
+</html>
